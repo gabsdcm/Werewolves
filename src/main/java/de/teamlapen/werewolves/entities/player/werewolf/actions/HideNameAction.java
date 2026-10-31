@@ -7,15 +7,15 @@ import de.teamlapen.werewolves.core.ModActions;
 import de.teamlapen.werewolves.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.util.FormHelper;
 import de.teamlapen.werewolves.util.Helper;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
 public class HideNameAction extends DefaultWerewolfAction implements ILastingAction<IWerewolfPlayer> {
     private static final String HIDDEN_NAME_TRANSLATION_KEY = "text.werewolves.werewolf";
+    // Invisible suffix prevents name-based chat-head detection while preserving the rendered name.
+    private static final String CHAT_HEADS_NAME_SUFFIX = "\u200C";
 
     public HideNameAction() {
     }
@@ -33,11 +33,8 @@ public class HideNameAction extends DefaultWerewolfAction implements ILastingAct
     }
 
     public static Component getHiddenName() {
-        Component name = Component.translatable(HIDDEN_NAME_TRANSLATION_KEY);
-        return name.copy().withStyle(style -> style
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, name))
-                .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, ""))
-                .withInsertion(""));
+        return Component.translatable(HIDDEN_NAME_TRANSLATION_KEY)
+                .append(Component.literal(CHAT_HEADS_NAME_SUFFIX));
     }
 
     private static void refreshNames(Player player) {
