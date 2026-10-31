@@ -205,7 +205,7 @@
   "action.werewolves.survival_form.desc": "Unlocks the Survivalist Form, which focuses on speed",
   "action.werewolves.leap.desc": "Leap into the direction you're looking by pressing an extra key when jumping",
   "action.werewolves.fear.desc": "Nearby mobs are frightened of you and run away",
-  "action.werewolves.hide_name.desc": "Hide your name while in any werewolf form",
+  "action.werewolves.hide_name.desc": "Hide your name while in any werewolf form. Your name is replaced by \"Werewolf\" in chat, the player list and death messages. You also disappear from maps and minimaps",
   "action.werewolves.claw.desc": "Equip a werewolf claw to deal bonus attack damage and attack speed based on its tier",
   "skill.werewolves.sixth_sense.desc": "If you are targeted by a nearby mob your screen flashes",
   "skill.werewolves.night_vision.desc": "Lets you see in the night when in werewolf form",

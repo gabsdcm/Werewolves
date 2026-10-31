@@ -15,6 +15,7 @@ import de.teamlapen.werewolves.core.*;
 import de.teamlapen.werewolves.effects.SilverEffect;
 import de.teamlapen.werewolves.effects.inst.UnWerewolfEffectInstance;
 import de.teamlapen.werewolves.entities.player.werewolf.WerewolfPlayer;
+import de.teamlapen.werewolves.entities.player.werewolf.actions.HideNameAction;
 import de.teamlapen.werewolves.entities.werewolf.WerewolfBaseEntity;
 import de.teamlapen.werewolves.mixin.LivingEntityAccessor;
 import de.teamlapen.werewolves.util.Helper;
@@ -318,6 +319,20 @@ public class ModPlayerEventHandler {
         if (event.isMounting() && WerewolfPlayer.getOptEx(event.getEntityMounting()).map(p -> !p.getForm().isHumanLike()).orElse(false)) {
             event.setCanceled(true);
             ((Player) event.getEntityMounting()).displayClientMessage(Component.translatable("text.werewolves.nomount.transformed"), true);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onPlayerName(PlayerEvent.NameFormat event) {
+        if (HideNameAction.isNameHidden(event.getEntity())) {
+            event.setDisplayname(HideNameAction.getHiddenName());
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onPlayerTabListName(PlayerEvent.TabListNameFormat event) {
+        if (HideNameAction.isNameHidden(event.getEntity())) {
+            event.setDisplayName(HideNameAction.getHiddenName());
         }
     }
 

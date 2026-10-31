@@ -143,7 +143,9 @@ public abstract class WerewolfFormAction extends DefaultWerewolfAction implement
         ((WerewolfPlayer) werewolf).setForm(this, WerewolfForm.NONE);
         this.removeModifier(werewolf);
         player.setHealth(player.getMaxHealth() * healthPerc);
-        player.refreshDisplayName();
+        if (!player.isDeadOrDying()) {
+            player.refreshDisplayName();
+        }
         if (werewolf.getActionHandler().isActionActive(ModActions.RAGE.get())) {
             werewolf.getActionHandler().deactivateAction(ModActions.RAGE.get());
         }

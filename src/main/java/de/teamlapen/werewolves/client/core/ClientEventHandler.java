@@ -1,14 +1,12 @@
 package de.teamlapen.werewolves.client.core;
 
 import de.teamlapen.vampirism.REFERENCE;
-import de.teamlapen.vampirism.api.entity.player.actions.IActionHandler;
 import de.teamlapen.vampirism.client.gui.screens.VampirismContainerScreen;
 import de.teamlapen.vampirism.entity.player.actions.ActionHandler;
 import de.teamlapen.werewolves.network.ServerboundSimpleInputEventPacket;
 import net.minecraft.client.player.LocalPlayer;
 import de.teamlapen.werewolves.api.WResourceLocation;
 import de.teamlapen.werewolves.api.client.gui.ScreenAccessor;
-import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
 import de.teamlapen.werewolves.api.entities.werewolf.WerewolfForm;
 import de.teamlapen.werewolves.client.WerewolvesModClient;
 import de.teamlapen.werewolves.client.gui.ExpBar;
@@ -18,8 +16,8 @@ import de.teamlapen.werewolves.client.render.player.WerewolfPlayerSurvivalistRen
 import de.teamlapen.werewolves.config.WerewolvesConfig;
 import de.teamlapen.werewolves.core.ModActions;
 import de.teamlapen.werewolves.entities.player.werewolf.WerewolfPlayer;
+import de.teamlapen.werewolves.entities.player.werewolf.actions.HideNameAction;
 import de.teamlapen.werewolves.modcompat.playeranimator.PlayerAnimatorCompat;
-import de.teamlapen.werewolves.util.FormHelper;
 import de.teamlapen.werewolves.util.Helper;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -110,14 +108,8 @@ public class ClientEventHandler {
 
     @SubscribeEvent
     public void onRenderNamePlate(RenderNameTagEvent event) {
-        if (event.getEntity() instanceof Player) {
-            if (Helper.isWerewolf((Player) event.getEntity())) {
-                WerewolfPlayer werewolf = WerewolfPlayer.get(((Player) event.getEntity()));
-                IActionHandler<IWerewolfPlayer> d = werewolf.getActionHandler();
-                if (d.isActionActive(ModActions.HIDE_NAME.get()) && FormHelper.isFormActionActive(werewolf)) {
-                    event.setCanRender(TriState.FALSE);
-                }
-            }
+        if (event.getEntity() instanceof Player player && HideNameAction.isNameHidden(player)) {
+            event.setCanRender(TriState.FALSE);
         }
     }
 

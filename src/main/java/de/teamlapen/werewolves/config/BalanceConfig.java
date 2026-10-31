@@ -184,6 +184,7 @@ public class BalanceConfig {
         public final ModConfigSpec.BooleanValue hide_name_enabled;
         public final ModConfigSpec.IntValue hide_name_cooldown;
         public final ModConfigSpec.IntValue hide_name_duration;
+        public final ModConfigSpec.BooleanValue hide_name_only_at_night;
 
         //leap action
         public final ModConfigSpec.BooleanValue leap_enabled;
@@ -325,6 +326,7 @@ public class BalanceConfig {
             this.hide_name_enabled = builder.define("hide_name_enabled", true);
             this.hide_name_cooldown = builder.comment("In seconds").defineInRange("hide_name_cooldown", 1, 1, Integer.MAX_VALUE);
             this.hide_name_duration = builder.comment("Intended for unlimited usage", "In ticks").defineInRange("hide_name_duration", Integer.MAX_VALUE, 1, Integer.MAX_VALUE);
+            this.hide_name_only_at_night = builder.comment("If true, the name is only hidden at night", "It is never night in the Nether and the End, so the name stays visible there").define("hide_name_only_at_night", false);
             builder.pop();
 
             builder.push("leap");

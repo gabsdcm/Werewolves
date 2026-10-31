@@ -34,6 +34,13 @@ repositories {
         name = "Forge"
         url = "https://maven.minecraftforge.net"
     }
+    maven {
+        name = "BlameJared"
+        url = "https://maven.blamejared.com"
+        content {
+            includeGroup "info.journeymap"
+        }
+    }
     mavenCentral()
     mavenLocal()
 }
@@ -60,7 +67,13 @@ dependencies {
     }
 
     if (include_jade.toBoolean()) {
+        compileOnly "curse.maven:jade-324717:" + project.jade_version
         runtimeOnly "curse.maven:jade-324717:" + project.jade_version
+    }
+
+    if (include_journeymap.toBoolean()) {
+        compileOnly "info.journeymap:journeymap-api-neoforge:${project.journeymap_api_version}"
+        runtimeOnly "maven.modrinth:journeymap:${project.journeymap_version}"
     }
 }
 

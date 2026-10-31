@@ -34,6 +34,12 @@ sourceSets {
             if (!include_terrablender.toBoolean()) {
                 exclude('de/teamlapen/werewolves/modcompat/terrablender')
             }
+            if (!include_jade.toBoolean()) {
+                exclude('de/teamlapen/werewolves/modcompat/jade')
+            }
+            if (!include_journeymap.toBoolean()) {
+                exclude('de/teamlapen/werewolves/modcompat/journeymap')
+            }
         }
         //noinspection GroovyAssignabilityCheck
         compileClasspath += sourceSets.api.output

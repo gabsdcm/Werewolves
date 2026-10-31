@@ -44,7 +44,8 @@
     "client.RenderTypeAccessor",
     "client.ScreenMixin",
     "client.VampirismContainerScreenMixin",
-    "client.modcompat.epicfight.EpicFightRenderEngineMixin"
+    "client.modcompat.epicfight.EpicFightRenderEngineMixin",
+    "client.modcompat.xaero.XaeroRadarStateUpdaterMixin"
   ],
   "minVersion": "0.8.5"
 }

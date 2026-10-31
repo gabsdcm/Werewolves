@@ -24,6 +24,9 @@ public class WerewolvesMixinConfigPlugin implements IMixinConfigPlugin {
         if (mixinClassName.contains("modcompat.epicfight")) {
             return LoadingModList.get().getModFileById("epicfight") != null;
         }
+        if (mixinClassName.contains("modcompat.xaero")) {
+            return LoadingModList.get().getModFileById("xaerominimap") != null;
+        }
         return true;
     }
 
