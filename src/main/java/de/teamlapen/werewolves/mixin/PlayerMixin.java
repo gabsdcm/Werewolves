@@ -5,8 +5,10 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import de.teamlapen.werewolves.core.ModAttributes;
 import de.teamlapen.werewolves.core.ModSkills;
 import de.teamlapen.werewolves.entities.player.werewolf.WerewolfPlayer;
+import de.teamlapen.werewolves.entities.player.werewolf.actions.HideNameAction;
 import de.teamlapen.werewolves.util.Helper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
@@ -18,6 +20,8 @@ import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -41,5 +45,13 @@ public abstract class PlayerMixin {
             }
         }
         original.call(instance, pFoodProperties);
+    }
+
+    // Vanilla adds the entity hover, /tell click and name insertion here; a hidden name must not expose them.
+    @Inject(method = "decorateDisplayNameComponent", at = @At("HEAD"), cancellable = true)
+    private void keepHiddenNameUndecorated(MutableComponent nameComponent, CallbackInfoReturnable<MutableComponent> cir) {
+        if (HideNameAction.isNameHidden((Player) (Object) this)) {
+            cir.setReturnValue(nameComponent);
+        }
     }
 }
