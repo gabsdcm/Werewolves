@@ -75,6 +75,10 @@ public class ModEntityEventHandler {
 
     @SubscribeEvent
     public void onEntityAttacked(AttackEntityEvent event) {
+        if (event.getEntity().hasEffect(ModEffects.STUN)) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getTarget() instanceof LivingEntity && Helper.isWerewolf(event.getTarget())) {
             if (event.getEntity().getMainHandItem().is(ModTags.Items.SILVER_TOOL)) {
                 ((LivingEntity) event.getTarget()).addEffect(SilverEffect.createSilverEffect(((LivingEntity) event.getTarget()), WerewolvesConfig.BALANCE.UTIL.silverItemEffectDuration.get(), 1));

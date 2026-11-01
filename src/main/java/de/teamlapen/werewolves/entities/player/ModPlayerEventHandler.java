@@ -2,6 +2,7 @@ package de.teamlapen.werewolves.entities.player;
 
 import de.teamlapen.vampirism.api.entity.factions.IPlayableFaction;
 import de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler;
+import de.teamlapen.vampirism.api.event.ActionEvent;
 import de.teamlapen.vampirism.entity.factions.FactionPlayerHandler;
 import de.teamlapen.vampirism.entity.player.actions.ActionHandler;
 import de.teamlapen.vampirism.items.VampirismItemBloodFoodItem;
@@ -235,6 +236,35 @@ public class ModPlayerEventHandler {
                 event.setCanceled(true);
                 event.getEntity().displayClientMessage(Component.translatable("text.werewolves.equipment.equip_failed"), true);
             }
+        }
+    }
+
+    @SubscribeEvent
+    public void blockStunnedActionActivation(ActionEvent.ActionActivatedEvent event) {
+        // Stun only blocks new activations; active actions keep running and can still be toggled off.
+        if (event.getFactionPlayer().asEntity().hasEffect(ModEffects.STUN)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void blockStunnedItemUse(PlayerInteractEvent.RightClickItem event) {
+        if (event.getEntity().hasEffect(ModEffects.STUN)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void blockStunnedBlockUse(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity().hasEffect(ModEffects.STUN)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void blockStunnedEntityUse(PlayerInteractEvent.EntityInteract event) {
+        if (event.getEntity().hasEffect(ModEffects.STUN)) {
+            event.setCanceled(true);
         }
     }
 
