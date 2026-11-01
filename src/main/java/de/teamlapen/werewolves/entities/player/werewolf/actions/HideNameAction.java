@@ -7,10 +7,14 @@ import de.teamlapen.werewolves.core.ModActions;
 import de.teamlapen.werewolves.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.util.FormHelper;
 import de.teamlapen.werewolves.util.Helper;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.function.Supplier;
 
 public class HideNameAction extends DefaultWerewolfAction implements ILastingAction<IWerewolfPlayer> {
     private static final String HIDDEN_NAME_TRANSLATION_KEY = "text.werewolves.werewolf";
@@ -20,8 +24,11 @@ public class HideNameAction extends DefaultWerewolfAction implements ILastingAct
     public HideNameAction() {
     }
 
+    // Thread-local so the integrated server's chat call never leaks into the render thread.
+    private static final ThreadLocal<Boolean> SHOWING_CHAT_SENDER_NAME = ThreadLocal.withInitial(() -> false);
+
     public static boolean isNameHidden(Player player) {
-        if (!Helper.isWerewolf(player)) {
+        if (!Helper.isWerewolf(player) || SHOWING_CHAT_SENDER_NAME.get()) {
             return false;
         }
         WerewolfPlayer werewolf = WerewolfPlayer.get(player);
@@ -35,6 +42,22 @@ public class HideNameAction extends DefaultWerewolfAction implements ILastingAct
     public static Component getHiddenName() {
         return Component.translatable(HIDDEN_NAME_TRANSLATION_KEY)
                 .append(Component.literal(CHAT_HEADS_NAME_SUFFIX));
+    }
+
+    public static ChatType.Bound bindChatSenderName(Entity sender, Supplier<ChatType.Bound> bind) {
+        if (!(sender instanceof Player player)
+                || WerewolvesConfig.BALANCE.SKILLS.hide_name_in_chat_messages.get()
+                || !isNameHidden(player)) {
+            return bind.get();
+        }
+        SHOWING_CHAT_SENDER_NAME.set(true);
+        try {
+            player.refreshDisplayName();
+            return bind.get();
+        } finally {
+            SHOWING_CHAT_SENDER_NAME.set(false);
+            player.refreshDisplayName();
+        }
     }
 
     private static void refreshNames(Player player) {

@@ -185,6 +185,7 @@ public class BalanceConfig {
         public final ModConfigSpec.IntValue hide_name_cooldown;
         public final ModConfigSpec.IntValue hide_name_duration;
         public final ModConfigSpec.BooleanValue hide_name_only_at_night;
+        public final ModConfigSpec.BooleanValue hide_name_in_chat_messages;
 
         //leap action
         public final ModConfigSpec.BooleanValue leap_enabled;
@@ -327,6 +328,7 @@ public class BalanceConfig {
             this.hide_name_cooldown = builder.comment("In seconds").defineInRange("hide_name_cooldown", 1, 1, Integer.MAX_VALUE);
             this.hide_name_duration = builder.comment("Intended for unlimited usage", "In ticks").defineInRange("hide_name_duration", Integer.MAX_VALUE, 1, Integer.MAX_VALUE);
             this.hide_name_only_at_night = builder.comment("If true, the name is only hidden at night", "It is never night in the Nether and the End, so the name stays visible there").define("hide_name_only_at_night", false);
+            this.hide_name_in_chat_messages = builder.comment("If false, the name and head are shown in the chat messages the werewolf sends", "The name stays hidden in death messages and other places where it appears in chat").define("hide_name_in_chat_messages", true);
             builder.pop();
 
             builder.push("leap");

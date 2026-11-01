@@ -11,7 +11,6 @@ public final class ChatHeadsHiddenPlayers {
     private ChatHeadsHiddenPlayers() {
     }
 
-    // The sender head belongs to a typed chat message, so the chat option decides whether it is hidden.
     public static boolean isSenderHeadHidden(@Nullable PlayerInfo playerInfo) {
         return WerewolvesConfig.BALANCE.SKILLS.hide_name_in_chat_messages.get() && isHidden(playerInfo);
     }
