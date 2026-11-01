@@ -45,7 +45,9 @@
     "client.ScreenMixin",
     "client.VampirismContainerScreenMixin",
     "client.modcompat.epicfight.EpicFightRenderEngineMixin",
-    "client.modcompat.xaero.XaeroRadarStateUpdaterMixin"
+    "client.modcompat.xaero.XaeroRadarStateUpdaterMixin",
+    "client.modcompat.chatheads.ChatHeadsPlayerInfoCacheMixin",
+    "client.modcompat.chatheads.ChatHeadsMixin"
   ],
   "minVersion": "0.8.5"
 }
