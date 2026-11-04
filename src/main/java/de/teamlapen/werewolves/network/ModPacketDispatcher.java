@@ -22,5 +22,6 @@ public class ModPacketDispatcher {
         registrar.playToServer(ServerboundWerewolfAppearancePacket.TYPE, ServerboundWerewolfAppearancePacket.CODEC, (msg, l) -> ServerPayloadHandler.handleWerewolfAppearancePacket(msg, l));
         registrar.playToServer(ServerboundSimpleInputEventPacket.TYPE, ServerboundSimpleInputEventPacket.CODEC, (msg, l) -> ServerPayloadHandler.handleSimpleInputEventPacket(msg, l));
         registrar.playToServer(ServerboundBiteEventPackage.TYPE, ServerboundBiteEventPackage.CODEC, (msg, l) -> ServerPayloadHandler.handleBiteEventPacket(msg, l));
+        registrar.playToServer(ServerboundUpgradeSkillPacket.TYPE, ServerboundUpgradeSkillPacket.CODEC, (msg, l) -> ServerPayloadHandler.handleUpgradeSkillPacket(msg, l));
     }
 }

@@ -1,10 +1,14 @@
 package de.teamlapen.werewolves.server;
 
+import de.teamlapen.vampirism.api.entity.player.skills.ISkill;
 import de.teamlapen.vampirism.entity.player.actions.ActionHandler;
+import de.teamlapen.vampirism.util.RegUtil;
 import de.teamlapen.werewolves.core.ModActions;
+import de.teamlapen.werewolves.entities.player.werewolf.SkillUpgrade;
 import de.teamlapen.werewolves.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.network.ServerboundBiteEventPackage;
 import de.teamlapen.werewolves.network.ServerboundSimpleInputEventPacket;
+import de.teamlapen.werewolves.network.ServerboundUpgradeSkillPacket;
 import de.teamlapen.werewolves.network.ServerboundWerewolfAppearancePacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -41,6 +45,15 @@ public class ServerPayloadHandler {
     public static void handleBiteEventPacket(ServerboundBiteEventPackage msg, IPayloadContext context) {
         context.enqueueWork(() -> {
             WerewolfPlayer.get(context.player()).bite(msg.entityId());
+        });
+    }
+
+    public static void handleUpgradeSkillPacket(ServerboundUpgradeSkillPacket msg, IPayloadContext context) {
+        context.enqueueWork(() -> {
+            ISkill<?> skill = RegUtil.getSkill(msg.skillId());
+            if (skill != null) {
+                SkillUpgrade.of(skill).ifPresent(upgrade -> WerewolfPlayer.get(context.player()).upgradeSkill(upgrade));
+            }
         });
     }
 }
