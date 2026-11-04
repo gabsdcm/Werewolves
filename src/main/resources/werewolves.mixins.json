@@ -43,6 +43,8 @@
     "client.PlayerRendererMixin",
     "client.RenderTypeAccessor",
     "client.ScreenMixin",
+    "client.SkillNodeScreenMixin",
+    "client.SkillsScreenMixin",
     "client.VampirismContainerScreenMixin",
     "client.modcompat.epicfight.EpicFightRenderEngineMixin",
     "client.modcompat.xaero.XaeroRadarStateUpdaterMixin",
