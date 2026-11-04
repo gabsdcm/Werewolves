@@ -91,11 +91,6 @@
                         {
                           "children": [
                             {
-                              "children": [
-                                {
-                                  "node": "werewolves:werewolf/other6"
-                                }
-                              ],
                               "node": "werewolves:werewolf/other5"
                             }
                           ],

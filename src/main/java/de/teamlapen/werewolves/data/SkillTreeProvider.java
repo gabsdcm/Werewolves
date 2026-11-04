@@ -59,9 +59,7 @@ public class SkillTreeProvider extends de.teamlapen.vampirism.data.provider.pare
                                                                 )
                                                         ),
                                                         new SkillTreeConfiguration.SkillTreeNodeConfiguration(nodes.getOrThrow(ModSkills.Nodes.OTHER4),
-                                                                new SkillTreeConfiguration.SkillTreeNodeConfiguration(nodes.getOrThrow(ModSkills.Nodes.OTHER5),
-                                                                        new SkillTreeConfiguration.SkillTreeNodeConfiguration(nodes.getOrThrow(ModSkills.Nodes.OTHER6))
-                                                                )
+                                                                new SkillTreeConfiguration.SkillTreeNodeConfiguration(nodes.getOrThrow(ModSkills.Nodes.OTHER5))
                                                         )
                                                 )
                                         )

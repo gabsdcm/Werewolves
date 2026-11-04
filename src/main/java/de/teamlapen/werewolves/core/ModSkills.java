@@ -74,7 +74,6 @@ public class ModSkills {
     public static final DeferredHolder<ISkill<?>, ISkill<IWerewolfPlayer>> HEALTH_REG = SKILLS.register("health_reg", () -> new SimpleWerewolfSkill(true));
     public static final DeferredHolder<ISkill<?>, ISkill<IWerewolfPlayer>> THICK_FUR = SKILLS.register("thick_fur", () -> new SimpleWerewolfSkill().defaultDescWithFormRequirement(BEAST_FORM::get, SURVIVAL_FORM::get, HUMAN_FORM::get));
     public static final DeferredHolder<ISkill<?>, ISkill<IWerewolfPlayer>> DIGGER = SKILLS.register("digger", DiggerSkill::new);
-    public static final DeferredHolder<ISkill<?>, ISkill<IWerewolfPlayer>> ENHANCED_DIGGER = SKILLS.register("enhanced_digger", DiggerSkill::new);
     public static final DeferredHolder<ISkill<?>, ISkill<IWerewolfPlayer>> MINION_STATS_INCREASE = SKILLS.register("werewolf_minion_stats_increase", () -> new SimpleWerewolfSkill.LordWerewolfSkill(2, true).setToggleActions(IWerewolfPlayer::updateMinionAttributes));
     public static final DeferredHolder<ISkill<?>, ISkill<IWerewolfPlayer>> MINION_COLLECT = SKILLS.register("werewolf_minion_collect", () -> new SimpleWerewolfSkill.LordWerewolfSkill(2,true));
     public static final DeferredHolder<ISkill<?>, ISkill<IWerewolfPlayer>> BEAST_RAGE = SKILLS.register("beast_rage", () -> new SimpleWerewolfSkill(true).defaultDescWithFormRequirement(BEAST_FORM::get));
@@ -114,7 +113,6 @@ public class ModSkills {
         public static final ResourceKey<ISkillNode> OTHER3 = node("other3");
         public static final ResourceKey<ISkillNode> OTHER4 = node("other4");
         public static final ResourceKey<ISkillNode> OTHER5 = node("other5");
-        public static final ResourceKey<ISkillNode> OTHER6 = node("other6");
 
         public static final ResourceKey<ISkillNode> LORD_ROOT = node("lord_root");
         public static final ResourceKey<ISkillNode> LORD_2 = node("lord_2");
@@ -153,7 +151,6 @@ public class ModSkills {
             context.register(OTHER3, new SkillNode(ModSkills.WEAR_ARMOR));
             context.register(OTHER4, new SkillNode(ModSkills.WATER_LOVER));
             context.register(OTHER5, new SkillNode(ModSkills.HIDE_NAME));
-            context.register(OTHER6, new SkillNode(ModSkills.ENHANCED_DIGGER));
             context.register(LORD_ROOT, new SkillNode(ModSkills.LORD_ROOT));
             context.register(LORD_2, new SkillNode(ModSkills.MINION_STATS_INCREASE));
             context.register(LORD_3, new SkillNode(LordSkills.LORD_SPEED, LordSkills.LORD_ATTACK_SPEED));
