@@ -11,6 +11,7 @@ import de.teamlapen.vampirism.util.RegUtil;
 import de.teamlapen.werewolves.api.WReference;
 import de.teamlapen.werewolves.api.entities.player.IWerewolfPlayer;
 import de.teamlapen.werewolves.core.ModSkills;
+import de.teamlapen.werewolves.entities.player.werewolf.SkillUpgrade;
 import de.teamlapen.werewolves.entities.player.werewolf.WerewolfPlayer;
 import de.teamlapen.werewolves.util.Helper;
 import net.minecraft.ChatFormatting;
@@ -64,6 +65,8 @@ public class SimpleWerewolfSkill extends VampirismSkill<IWerewolfPlayer> {
     @Override
     protected void onDisabled(IWerewolfPlayer player) {
         super.onDisabled(player);
+        // a disabled skill loses its upgrades (and the points paid for them)
+        SkillUpgrade.of(this).ifPresent(((WerewolfPlayer) player).getSkillUpgrades()::reset);
         ((WerewolfPlayer) player).checkWerewolfFormModifier();
     }
 

@@ -8,6 +8,7 @@ import de.teamlapen.vampirism.api.entity.effect.EffectInstanceWithSource;
 import de.teamlapen.vampirism.api.entity.factions.IFaction;
 import de.teamlapen.vampirism.api.entity.player.actions.IAction;
 import de.teamlapen.vampirism.api.entity.player.actions.IActionHandler;
+import de.teamlapen.vampirism.api.entity.player.skills.ISkill;
 import de.teamlapen.vampirism.api.entity.player.skills.ISkillHandler;
 import de.teamlapen.vampirism.entity.factions.FactionPlayerHandler;
 import de.teamlapen.vampirism.entity.player.FactionBasePlayer;
@@ -30,6 +31,7 @@ import de.teamlapen.werewolves.effects.WolfsbaneEffect;
 import de.teamlapen.werewolves.effects.inst.WerewolfNightVisionEffectInstance;
 import de.teamlapen.werewolves.entities.minion.WerewolfMinionEntity;
 import de.teamlapen.werewolves.entities.player.werewolf.actions.WerewolfFormAction;
+import de.teamlapen.werewolves.entities.player.werewolf.skill.DiggerSkill;
 import de.teamlapen.werewolves.mixin.FoodStatsAccessor;
 import de.teamlapen.werewolves.mixin.entity.PlayerAccessor;
 import de.teamlapen.werewolves.util.*;
@@ -73,6 +75,8 @@ import java.util.function.Predicate;
 
 public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implements IWerewolfPlayer {
     private static final Logger LOGGER = LogManager.getLogger();
+    /** Skill id removed when enhanced_digger was merged into digger upgrade level 2; still present in old saves. */
+    private static final String LEGACY_ENHANCED_DIGGER = "werewolves:enhanced_digger";
 
     private static final ResourceLocation CLAWS = WResourceLocation.mod("claws");
 
@@ -116,6 +120,8 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
     private final LevelHandler levelHandler = new LevelHandler(this);
     @Nonnull
     private final ClawLevelHandler clawLevelHandler = new ClawLevelHandler();
+    @Nonnull
+    private final SkillUpgradeHandler skillUpgrades = new SkillUpgradeHandler();
 
     private final Customization customization = new Customization();
 
@@ -128,7 +134,24 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
     public WerewolfPlayer(@Nonnull Player player) {
         super(player);
         this.actionHandler = new ActionHandler<>(this);
-        this.skillHandler = new SkillHandler<>(this, WReference.WEREWOLF_FACTION);
+        this.skillHandler = new SkillHandler<>(this, WReference.WEREWOLF_FACTION) {
+            @Override
+            public int getLeftSkillPoints() {
+                int left = super.getLeftSkillPoints();
+                // Integer.MAX_VALUE means the point limit is ignored
+                return left == Integer.MAX_VALUE ? left : Math.max(0, left - WerewolfPlayer.this.skillUpgrades.getSpentPoints());
+            }
+
+            @Override
+            public void enableSkill(@NotNull ISkill<IWerewolfPlayer> skill, boolean fromLoading) {
+                super.enableSkill(skill, fromLoading);
+                if (skill == ModSkills.DIGGER.get()) {
+                    // the skill only counts as enabled once onEnable returned, so the claw damage is refreshed here
+                    ItemStack mainHand = WerewolfPlayer.this.player.getMainHandItem();
+                    WerewolfPlayer.this.checkToolDamage(mainHand, mainHand, true);
+                }
+            }
+        };
     }
 
     @Override
@@ -547,11 +570,32 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
     }
 
     public Optional<Tier> getDigDropTier() {
-        return Optional.ofNullable(this.specialAttributes.diggerTier);
+        return DiggerSkill.getTier(this.getDiggerLevel());
     }
 
     public float getDigSpeed() {
-        return this.specialAttributes.diggingSpeed;
+        return DiggerSkill.getSpeed(this.getDiggerLevel());
+    }
+
+    private int getDiggerLevel() {
+        return this.skillHandler.isSkillEnabled(ModSkills.DIGGER.get()) ? this.skillUpgrades.getLevel(SkillUpgrade.DIGGER) : 0;
+    }
+
+    public SkillUpgradeHandler getSkillUpgrades() {
+        return this.skillUpgrades;
+    }
+
+    /**
+     * Server side: applies the upgrade if allowed and syncs it to the client.
+     */
+    public void upgradeSkill(SkillUpgrade upgrade) {
+        if (this.isRemote() || !this.skillUpgrades.canUpgrade(upgrade, this.skillHandler)) {
+            return;
+        }
+        this.skillUpgrades.upgrade(upgrade);
+        ItemStack mainHand = this.player.getMainHandItem();
+        this.checkToolDamage(mainHand, mainHand, true);
+        this.sync(NBTHelper.nbtWith(nbt -> nbt.put(this.skillUpgrades.nbtKey(), this.skillUpgrades.serializeUpdateNBT(this.player.registryAccess()))), false);
     }
 
     @Override
@@ -599,6 +643,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         compound.put(this.actionHandler.nbtKey(), this.actionHandler.serializeNBT(provider));
         compound.put(this.levelHandler.nbtKey(), this.levelHandler.serializeNBT(provider));
         compound.put(this.clawLevelHandler.nbtKey(), this.clawLevelHandler.serializeNBT(provider));
+        compound.put(this.skillUpgrades.nbtKey(), this.skillUpgrades.serializeNBT(provider));
         compound.put(this.customization.nbtKey(), this.customization.serializeNBT(provider));
         compound.putString("form", this.form.getName());
         if (this.lastFormAction != null) {
@@ -618,6 +663,7 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         nbt.put(this.actionHandler.nbtKey(), this.actionHandler.serializeUpdateNBT(provider));
         nbt.put(this.levelHandler.nbtKey(), this.levelHandler.serializeUpdateNBT(provider));
         nbt.put(this.clawLevelHandler.nbtKey(), this.clawLevelHandler.serializeUpdateNBT(provider));
+        nbt.put(this.skillUpgrades.nbtKey(), this.skillUpgrades.serializeUpdateNBT(provider));
         nbt.put(this.customization.nbtKey(), this.customization.serializeUpdateNBT(provider));
         nbt.putString("form", this.form.getName());
         nbt.putInt("biteTicks", this.specialAttributes.biteTicks);
@@ -630,6 +676,11 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         super.deserializeNBT(provider, nbt);
         this.inventory.deserializeNBT(provider, nbt.getCompound(this.inventory.nbtKey()));
         this.clawSlot.deserializeNBT(provider, nbt.getCompound(this.clawSlot.nbtKey()));
+        // before the skill handler so skills enabled while loading already see their upgrade level
+        this.skillUpgrades.deserializeNBT(provider, nbt.getCompound(this.skillUpgrades.nbtKey()));
+        if (nbt.getCompound(this.skillHandler.nbtKey()).getCompound("skills").contains(LEGACY_ENHANCED_DIGGER)) {
+            this.skillUpgrades.setLevel(SkillUpgrade.DIGGER, 2);
+        }
         this.skillHandler.deserializeNBT(provider, nbt.getCompound(this.skillHandler.nbtKey()));
         this.actionHandler.deserializeNBT(provider, nbt.getCompound(this.actionHandler.nbtKey()));
         this.levelHandler.deserializeNBT(provider, nbt.getCompound(this.levelHandler.nbtKey()));
@@ -650,6 +701,9 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         this.inventory.deserializeUpdateNBT(provider, nbt.getCompound(this.inventory.nbtKey()));
         this.clawSlot.deserializeUpdateNBT(provider, nbt.getCompound(this.clawSlot.nbtKey()));
         this.skillHandler.deserializeUpdateNBT(provider, nbt.getCompound(this.skillHandler.nbtKey()));
+        if (nbt.contains(this.skillUpgrades.nbtKey())) {
+            this.skillUpgrades.deserializeUpdateNBT(provider, nbt.getCompound(this.skillUpgrades.nbtKey()));
+        }
         this.actionHandler.deserializeUpdateNBT(provider, nbt.getCompound(this.actionHandler.nbtKey()));
         this.levelHandler.deserializeUpdateNBT(provider, nbt.getCompound(this.levelHandler.nbtKey()));
         if (nbt.contains(this.clawLevelHandler.nbtKey())) {
@@ -690,8 +744,9 @@ public class WerewolfPlayer extends FactionBasePlayer<IWerewolfPlayer> implement
         if (this.getLevel() > 0 && this.form.isTransformed() && itemInHand.isEmpty()) {
             if (!from.isEmpty() || forceCalculation) {
                 float damage = WerewolvesConfig.BALANCE.PLAYER.werewolf_claw_damage.get().floatValue();
-                if (specialAttributes.diggerTier != null) {
-                    damage += (1 + specialAttributes.diggerTier.getAttackDamageBonus()) / 2;
+                Optional<Tier> diggerTier = this.getDigDropTier();
+                if (diggerTier.isPresent()) {
+                    damage += (1 + diggerTier.get().getAttackDamageBonus()) / 2;
                 }
                 attribute.removeModifier(CLAWS);
                 attribute.addTransientModifier(new AttributeModifier(CLAWS, damage, AttributeModifier.Operation.ADD_VALUE));

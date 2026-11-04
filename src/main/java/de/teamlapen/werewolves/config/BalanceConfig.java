@@ -211,6 +211,10 @@ public class BalanceConfig {
         // efficient diet
         public final ModConfigSpec.DoubleValue efficient_diet_food_consumption;
 
+        // digger
+        public final ModConfigSpec.DoubleValue digger_speed_per_level;
+        public final ModConfigSpec.IntValue digger_upgrade_cost;
+
         public Skills(ModConfigSpec.Builder builder) {
             builder.push("werewolf_form");
 
@@ -359,6 +363,11 @@ public class BalanceConfig {
 
             builder.push("efficient_diet");
             this.efficient_diet_food_consumption = builder.comment("The modifier by which the food consumption is reduced in with the efficient diet skill enabled").defineInRange("efficient_diet_food_consumption", 0.3, 0, 1);
+            builder.pop();
+
+            builder.push("digger");
+            this.digger_speed_per_level = builder.comment("Digging speed added by each digger level").defineInRange("digger_speed_per_level", 2.0, 0, 100);
+            this.digger_upgrade_cost = builder.comment("Skill points needed for each digger upgrade").defineInRange("digger_upgrade_cost", 1, 0, 100);
             builder.pop();
         }
     }
